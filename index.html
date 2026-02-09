@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Quiz 💖</title>
+
+<style>
+:root {
+  --pink:#ffb6c1;
+  --blush:#ffe4e9;
+  --red:#ff5c8a;
+  --beige:#fff6f8;
+}
+
+*{box-sizing:border-box;font-family:Poppins,system-ui,sans-serif}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:linear-gradient(135deg,#ffe4ec,#fff7fa);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+/* Floating hearts */
+.heart{
+  position:absolute;
+  bottom:-20px;
+  color:rgba(255,92,138,.4);
+  animation:float 8s infinite linear;
+  font-size:18px;
+}
+
+@keyframes float{
+  from{transform:translateY(0)}
+  to{transform:translateY(-110vh)}
+}
+
+.container{
+  width:90%;
+  max-width:420px;
+  background:white;
+  border-radius:28px;
+  padding:24px;
+  box-shadow:0 20px 40px rgba(0,0,0,.08);
+  text-align:center;
+  animation:fadeIn .6s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:scale(.95)}
+  to{opacity:1;transform:scale(1)}
+}
+
+h1{color:var(--red);margin-bottom:8px}
+.subtitle{color:#666;font-size:14px;margin-bottom:20px}
+
+button{
+  border:none;
+  border-radius:999px;
+  padding:14px 22px;
+  font-size:16px;
+  cursor:pointer;
+  transition:.3s ease;
+}
+
+.primary{background:var(--red);color:white}
+.primary:hover{transform:scale(1.05)}
+
+.option{
+  background:var(--beige);
+  margin:10px 0;
+  width:100%;
+}
+
+.option:hover{
+  background:var(--blush);
+  transform:translateY(-2px);
+}
+
+.progress{font-size:13px;color:#888;margin-bottom:12px}
+.hidden{display:none}
+
+.sparkle{
+  font-size:34px;
+  animation:sparkle .8s infinite alternate;
+}
+
+@keyframes sparkle{
+  from{transform:scale(1)}
+  to{transform:scale(1.3)}
+}
+
+/* Valentine Trick */
+.trick-buttons{
+  display:flex;
+  gap:12px;
+  justify-content:center;
+  margin-top:20px;
+}
+
+.yes{background:var(--red);color:white}
+.no{background:#ddd}
+
+/* Floating controls */
+.floating{
+  position:fixed;
+  bottom:16px;
+  right:16px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.floating button{
+  padding:12px;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Floating hearts -->
+<script>
+for(let i=0;i<20;i++){
+  const h=document.createElement("div");
+  h.className="heart";
+  h.innerText="💖";
+  h.style.left=Math.random()*100+"vw";
+  h.style.animationDuration=(5+Math.random()*5)+"s";
+  document.body.appendChild(h);
+}
+</script>
+
+<!-- Background Music -->
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/10/30/audio_8b1f92b5a3.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container" id="app">
+
+  <!-- Welcome -->
+  <div id="welcome">
+    <h1>How Well Do You Know Your Ruhu? 💖</h1>
+    <p class="subtitle">A tiny test made with love by your husband 😌</p>
+    <button class="primary" onclick="startQuiz()">Start the Love Test →</button>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quiz" class="hidden">
+    <div class="progress" id="progress"></div>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+  </div>
+
+  <!-- Result -->
+  <div id="result" class="hidden"></div>
+
+</div>
+
+<!-- Floating buttons -->
+<div class="floating">
+  <button onclick="toggleMusic()">🎵</button>
+  <button onclick="shareLove()">📤</button>
+</div>
+
+<script>
+const music=document.getElementById("bgMusic");
+let musicOn=false;
+
+function toggleMusic(){
+  musicOn?music.pause():music.play();
+  musicOn=!musicOn;
+}
+
+function shareLove(){
+  const text="💖 Take this cute love quiz I made just for you 💖";
+  if(navigator.share){
+    navigator.share({text, url:location.href});
+  }else{
+    navigator.clipboard.writeText(location.href);
+    alert("Link copied! Send it to Ruhu 💌");
+  }
+}
+
+const questions=[
+ {q:"When did we meet?",options:["15th May 2025","16th July 2025","13 June 2021","You were born knowing me"],answer:1},
+ {q:"Where was our first date?",options:["Mohali","Outside Church","At Your Home","In my dreams"],answer:2},
+ {q:"What was my first gift to you?",options:["Chocolate","Teddy","Food","My heart"],answer:2},
+ {q:"What do you like about me the most?",options:["My Fat Tummy","My brain","My humour","Everything"],answer:3},
+ {q:"When did I propose you to be my girlfriend?",options:["16th June","15th May","1st July","Every day since we met"],answer:1}
+];
+
+let current=0,score=0,noClicks=0;
+
+function startQuiz(){
+  toggleMusic();
+  welcome.classList.add("hidden");
+  quiz.classList.remove("hidden");
+  loadQuestion();
+}
+
+function loadQuestion(){
+  const q=questions[current];
+  progress.innerText=`Question ${current+1}/5`;
+  question.innerText=q.q;
+  options.innerHTML="";
+  q.options.forEach((o,i)=>{
+    const b=document.createElement("button");
+    b.className="option";
+    b.innerText=o;
+    b.onclick=()=>selectAnswer(i);
+    options.appendChild(b);
+  });
+}
+
+function selectAnswer(i){
+  if(i===questions[current].answer){
+    score++;
+    if(current===3 && i===3){
+      options.innerHTML+=`<div class="sparkle">✨✨✨</div>`;
+    }
+  }
+  current++;
+  current<5?loadQuestion():showResult();
+}
+
+function showResult(){
+  quiz.classList.add("hidden");
+  result.classList.remove("hidden");
+
+  if(score===5){
+    result.innerHTML=`
+      <h1>OMG 5/5!!! 😭💖</h1>
+      <img src="https://media.giphy.com/media/l0MYC0LajbaPoEADu/giphy.gif" width="100%">
+      <p><b>🎟 DATE COUPON WON!</b></p>
+      <button class="primary" onclick="alert('Your husband will contact you shortly 😉')">
+        Redeem My Date 💌
+      </button>
+    `;
+  }else{
+    result.innerHTML=`
+      <h2>Hmm… not perfect 👀</h2>
+      <img src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif" width="100%">
+      <p id="trickText">Will you still be my Valentine? 💘</p>
+      <div class="trick-buttons">
+        <button class="yes" id="yesBtn" onclick="finalYes()">Yes 💖</button>
+        <button class="no" id="noBtn" onclick="noClicked()">No 😈</button>
+      </div>
+    `;
+  }
+}
+
+function noClicked(){
+  noClicks++;
+  yesBtn.style.transform=`scale(${1+noClicks*.3})`;
+  noBtn.style.transform=`scale(${1-noClicks*.15})`;
+  trickText.innerText=noClicks===1?"Are you sure?? 🥺":"You have no escape 😌";
+}
+
+function finalYes(){
+  result.innerHTML=`
+    <h1>YAY!!! 💖🌹</h1>
+    <img src="https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif" width="100%">
+    <p>You are my Valentine forever, Ruhu 💕</p>
+  `;
+}
+</script>
+
+</body>
+</html>
